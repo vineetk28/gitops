@@ -1,0 +1,23 @@
+1. Drift and the "works on the cluster, not in Git" problem.
+
+Without reconciliation, your live environment slowly diverges from any written record. Someone SSHes in , to fix an incident at 3am, bumps a replica count, patches a config — and never commits it. Now Git is a lie. Six months later nobody knows why prod behaves differently from staging. A reconciler makes Git true by force: the cluster can't drift because drift gets corrected automatically. That's the single biggest practical win.
+
+2. Auditability and the deployment record.
+
+Every change to the system is a Git commit: who, when, what, why (if you write decent messages), and a diff. Your git log is your deployment history and your audit trail. For regulated environments this is genuinely valuable — you get change tracking for free instead of bolting on a separate system.
+
+3. Rollback is just git revert.
+
+Because Git holds the full desired state, reverting a bad change is reverting a commit. No "which version were we on before, what were the exact flags" archaeology. The previous good state is right there in history.
+
+4. No CI system credentials reaching into prod.
+
+This one is underrated. In push-based CI/CD, your pipeline needs powerful credentials to write into the production environment — so your CI system becomes an attack target with keys to the production system. In pull-based GitOps, the agent lives inside the cluster and pulls; the cluster needs read access to Git, and no external system needs write access to the cluster. Smaller, inward-facing attack surface.
+
+5. Recovery and reproducibility.
+
+Cluster gets destroyed? Point a fresh one at the same Git repo and the reconciler rebuilds the declared state. Disaster recovery becomes "re-run the source of truth" rather than a runbook of manual steps.
+
+6. Consistency across many environments/clusters.
+
+If you're running dozens of clusters or environments, declaring desired state once and letting controllers converge each one scales far better than orchestrating pushes to each.
